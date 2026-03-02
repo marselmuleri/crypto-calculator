@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Kriptografi</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <span class="icon-sun">☀️</span>
+            <span class="icon-moon">🌙</span>
+        </button>
+        <h1> Kalkulator Kriptografi</h1>
+        <p class="subtitle">Enkripsi dan Dekripsi dengan 5 Algoritma Klasik</p>
+        <div class="section">
+            <label>Pilih Cipher</label>
+            <select id="cipherSelect" onchange="updateCipherUI()">
+                <option value="vigenere">Vigenere Cipher</option>
+                <option value="affine">Affine Cipher</option>
+                <option value="playfair">Playfair Cipher</option>
+                <option value="hill">Hill Cipher</option>
+                <option value="rotor">Rotor Cipher</option>
+            </select>
+        </div>
+        <div class="section">
+            <label>Teks Input</label>
+            <textarea id="inputText" placeholder="Masukkan teks yang akan dienkripsi/dekripsi..."></textarea>
+        </div>
+        <div class="section key-section">
+            <label>Konfigurasi Kunci</label>
+            <div id="vigenereKey" class="key-group">
+                <label>Kunci (huruf saja):</label>
+                <input type="text" id="vigenereKeyInput" placeholder="Contoh: KUNCI">
+            </div>
+            <div id="affineKey" class="key-group" style="display:none;">
+                <div class="inline-inputs">
+                    <div><label>Nilai a (coprime dengan 26):</label><input type="number" id="affineA" value="5" min="1" max="25"></div>
+                    <div><label>Nilai b:</label><input type="number" id="affineB" value="8" min="0" max="25"></div>
+                </div>
+                <small>Nilai a yang valid: 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25</small>
+            </div>
+            <div id="playfairKey" class="key-group" style="display:none;">
+                <label>Kunci (huruf saja):</label>
+                <input type="text" id="playfairKeyInput" placeholder="Contoh: KEYWORD">
+            </div>
+            <div id="hillKey" class="key-group" style="display:none;">
+                <label>Ukuran Matriks:</label>
+                <select id="hillSize" onchange="updateHillMatrix()">
+                    <option value="2">2x2</option>
+                    <option value="3">3x3</option>
+                </select>
+                <label style="margin-top:10px;">Matriks Kunci:</label>
+                <div id="hillMatrix2x2" class="matrix-2x2">
+                    <input type="number" id="h00" value="3" min="0" max="25">
+                    <input type="number" id="h01" value="3" min="0" max="25">
+                    <input type="number" id="h10" value="2" min="0" max="25">
+                    <input type="number" id="h11" value="5" min="0" max="25">
+                </div>
+                <div id="hillMatrix3x3" class="matrix-3x3" style="display:none;">
+                    <input type="number" id="h3_00" value="6" min="0" max="25">
+                    <input type="number" id="h3_01" value="24" min="0" max="25">
+                    <input type="number" id="h3_02" value="1" min="0" max="25">
+                    <input type="number" id="h3_10" value="13" min="0" max="25">
+                    <input type="number" id="h3_11" value="16" min="0" max="25">
+                    <input type="number" id="h3_12" value="10" min="0" max="25">
+                    <input type="number" id="h3_20" value="20" min="0" max="25">
+                    <input type="number" id="h3_21" value="17" min="0" max="25">
+                    <input type="number" id="h3_22" value="15" min="0" max="25">
+                </div>
+                <small>Masukkan angka 0-25 (A=0, B=1, ..., Z=25)</small>
+            </div>
+            <div id="rotorKey" class="key-group" style="display:none;">
+                <label>Jumlah Rotor:</label>
+                <div class="rotor-count-control">
+                    <button type="button" class="btn-rotor-control" onclick="removeRotor()">−</button>
+                    <span id="rotorCountDisplay">3</span>
+                    <button type="button" class="btn-rotor-control" onclick="addRotor()">+</button>
+                </div>
+                
+                <label style="margin-top:15px;">Posisi Awal Rotor:</label>
+                <select id="rotorStartPos">
+                    <option value="0">K0</option>
+                    <option value="1">K1</option>
+                    <option value="2">K2</option>
+                </select>
+                
+                <label style="margin-top:15px;">Kunci Substitusi Rotor:</label>
+                <div id="rotorKeysContainer">
+                    <div class="rotor-input"><span>K0:</span><input type="text" id="rotor0" placeholder="Masukkan kunci substitusi..." oninput="validateRotorKey(this)"></div>
+                    <div class="rotor-input"><span>K1:</span><input type="text" id="rotor1" placeholder="Masukkan kunci substitusi..." oninput="validateRotorKey(this)"></div>
+                    <div class="rotor-input"><span>K2:</span><input type="text" id="rotor2" placeholder="Masukkan kunci substitusi..." oninput="validateRotorKey(this)"></div>
+                </div>
+                <small>Setiap kunci harus berisi huruf unik dari teks input (permutasi). Panjang harus sama untuk semua rotor.</small>
+                <button type="button" class="btn-generate" onclick="generateRandomRotors()">🎲 Generate dari Teks Input</button>
+            </div>
+        </div>
+        <div class="buttons">
+            <button class="btn-encrypt" onclick="encrypt()">Enkripsi</button>
+            <button class="btn-decrypt" onclick="decrypt()">Dekripsi</button>
+            <button class="btn-clear" onclick="clearAll()">Hapus</button>
+        </div>
+        <div class="section">
+            <label>Hasil Output</label>
+            <textarea id="outputText" readonly placeholder="Hasil akan muncul di sini..."></textarea>
+            <button class="btn-copy" onclick="copyOutput()"> Salin Hasil</button>
+        </div>
+        <div class="section info-section">
+            <label> Informasi Cipher</label>
+            <div id="cipherInfo" class="cipher-info">
+                <strong>Vigenere Cipher:</strong> Cipher substitusi polialfabetik menggunakan kunci berulang.<br>
+                <strong>Rumus:</strong> E(x) = (x + k) mod 26 | D(x) = (x - k) mod 26
+            </div>
+        </div>
+        <footer>Tugas Kriptografi Klasik &copy; 2026</footer>
+    </div>
+    <script src="crypto.js"></script>
+</body>
+</html>
